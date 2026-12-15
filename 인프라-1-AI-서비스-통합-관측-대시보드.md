@@ -6,14 +6,14 @@
 | 팀명 | 존배 |
 | 관측 대상 | CS 위클리 backend API(/metrics), 외부 LLM(Claude) 호출, Kubernetes 노드 · Pod(EC2 3대), 보안 이벤트 |
 | 활용 도구 | Prometheus(수집), Grafana(시각화), Alertmanager(알림), metrics-server |
-| 대시보드 링크 | "CS 위클리 운영" — 외부 비공개, SSM 터널로 접속 [공개 방식은 보안 과정과 협의 후 확정] |
+| 대시보드 링크 | "CS 위클리 운영" — 외부 비공개, SSM 터널 + kubectl port-forward로 접속 [공개 방식은 보안 과정과 협의 후 확정] |
 
 ## 2. 주요 관측 지표
 
 | 관측 영역 | 주요 지표 | 확인 목적 |
 |---|---|---|
 | 서비스 상태 | 요청량 cs_http_requests_total, 응답 시간 cs_http_request_duration_seconds, 오류율 cs_http_errors_total(5xx) | 서비스 요청 처리 및 오류 발생 여부 확인 |
-| 자원 사용량 | Pod · 노드 CPU · Memory (cAdvisor · metrics-server) | 서버 자원 상태 및 자원 부족 여부 확인 (backend 메모리 상한 768Mi) |
+| 자원 사용량 | 노드 CPU · Memory · 디스크(node-exporter), Pod CPU · Memory(cAdvisor). metrics-server는 kubectl top 확인용 | 서버 자원 상태 및 자원 부족 여부 확인 (backend 메모리 상한 768Mi) |
 | AI 서비스 | LLM 응답 시간 cs_llm_request_duration_seconds, 호출 수 · 실패 수 cs_llm_requests_total · cs_llm_failures_total(사유: timeout · error · invalid_output) | 외부 AI 모델 응답 지연 · 실패 확인 |
 | 보안 | 보안 이벤트 cs_security_events_total(허용 · 차단) | 권한 우회 · 횟수 제한 차단 급증 확인 (보안 과정 연계) |
 | 장애 · 알림 | 5xx 오류율, Pod 재시작 · Ready 상태, LLM 실패율 | 이상 상황 발생 및 탐지 여부 확인 |
@@ -30,7 +30,7 @@ Grafana 대시보드 "CS 위클리 운영"은 2026-12-15에 인프라 저장소 
 |---|---|
 | 1. 서비스 상태 | 준비된 Pod, backend 요청률(코드별), 5xx 비율(앱 · 입구 비교), 응답 시간 p50 · p95 · p99, 입구 요청률(코드별) |
 | 2. 자원 | 노드 CPU · 메모리 · 루트 디스크, cs-weekly Pod CPU, Pod 메모리(제한선 표시) |
-| 3. AI 서비스 | LLM 응답 시간 p50 · p95(업체별), 호출 결과(성공 · 실패), 다음 업체로 넘어간 횟수 |
+| 3. AI 서비스 | LLM 응답 시간 p50 · p95(업체별), 호출 결과(성공 · 실패), 다음 업체로 넘어간 횟수 (현재 Claude만 사용하므로 0) |
 | 4. 장애 · 알림 | 발생 중인 알림 수 · 목록, Pod 재시작, 준비되지 않은 Pod, 보안 이벤트 차단 |
 
 앱 지표(/metrics)는 30초마다 수집하고, 입구(Traefik) 지표를 함께 수집하여 앱까지 도달하지 못한 502 등의 오류도 확인합니다. 지표는 15일간 보관합니다.
