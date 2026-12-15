@@ -22,7 +22,9 @@
 
 ## 3. 대시보드 화면
 
-Grafana 대시보드 "CS 위클리 운영"은 2026-12-15에 인프라 저장소 main에 반영되었으며, 4개 영역 22개 패널로 구성됩니다. [대시보드 전체 화면 첨부]
+Grafana 대시보드 "CS 위클리 운영"은 2026-12-15에 인프라 저장소 main에 반영되었으며, 4개 영역 22개 패널로 구성됩니다. 아래는 2026-12-15 11시대(최근 30분) 화면이며, 그림을 선택하면 원본 크기로 확인할 수 있습니다.
+
+[![Grafana 대시보드 "CS 위클리 운영"](https://raw.githubusercontent.com/wiki/johnbae7/cs-weekly/images/grafana-cs-weekly-ops-20261215.png)](https://raw.githubusercontent.com/wiki/johnbae7/cs-weekly/images/grafana-cs-weekly-ops-20261215.png)
 
 주요 패널 설명
 
@@ -56,7 +58,11 @@ Grafana 대시보드 "CS 위클리 운영"은 2026-12-15에 인프라 저장소 
 | LLM 호출 실패 | 30분 안에 3회 이상 | warning |
 | backend 응답 지연 | p95 2초 초과, 10분 지속 | warning |
 
-- 검증 결과: 12/15 DB 중단 재현에서 backend 사용 불가(critical) 알림을 장애 발생 3분 22초 후 Discord로 수신하였고, 복구 후 해결 알림도 수신하였습니다. 입구 5xx 비율 증가(warning) 알림도 함께 발생하였습니다. 상세: [인프라 2. 운영 및 장애 대응 보고서](인프라-2-운영-및-장애-대응-보고서) [수신 화면 첨부]
+- 검증 결과: 12/15 DB 중단 재현에서 backend 사용 불가(critical) 알림을 장애 발생 3분 22초 후 Discord로 수신하였고, 복구 후 해결 알림도 수신하였습니다. 입구 5xx 비율 증가(warning) 알림도 함께 발생하였습니다. 상세: [인프라 2. 운영 및 장애 대응 보고서](인프라-2-운영-및-장애-대응-보고서)
+
+[![Discord 장애 알림 수신 (2026-12-15 DB 중단 재현)](https://raw.githubusercontent.com/wiki/johnbae7/cs-weekly/images/discord-alerts-db-drill-20261215.png)](https://raw.githubusercontent.com/wiki/johnbae7/cs-weekly/images/discord-alerts-db-drill-20261215.png)
+
+알림 본문에 원인 후보와 확인 절차(운영 문서 10절, kubectl describe)를 함께 적어, 수신자가 바로 대응할 수 있게 하였습니다. 시각은 UTC입니다(05:37 UTC = 14:37 한국 시간).
 
 ## 5. 주요 확인 사항
 
