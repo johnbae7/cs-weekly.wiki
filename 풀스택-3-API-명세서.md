@@ -56,7 +56,7 @@
 | 전달 | GET | /reports/{id}/reads | 열람 현황 (API-23) | 검토자 |
 | 전달 | POST | /reports/{id}/remind | 미열람자 재알림 (API-24) | 검토자 |
 | 수신자 | GET · PUT | /recipients | 수신자 조회 · 변경 (API-11) | 검토자 |
-| 이슈 | GET | /issues | 이슈 목록 (API-25) | 로그인 (부서별 범위) |
+| 이슈 | GET | /issues | 이슈 목록 (API-25) | 검토자, 수신자(자기 부서, 경영진은 전체 읽기 전용) |
 | 이슈 | PATCH | /issues/{id} | 이슈 조치 입력 · 상태 변경 (API-26) | 수신자(자기 부서), 검토자 |
 | 분석 | GET | /trends | 순위 추이 (API-27) | 로그인 |
 | 분석 | GET | /compare/options · /compare/weeks · /compare/months | 주 · 월 비교 | 로그인 |
@@ -67,6 +67,8 @@
 | 운영 | GET | /health | 서비스 생존 확인 (API-12) | 전체 |
 | 운영 | GET | /health/ready | DB 연결 포함 준비 확인 (API-16) | 전체 |
 | 운영 | GET | /metrics | Prometheus 지표 (API-13) | 클러스터 내부 전용 |
+
+> ※ 요구사항 시트의 번호 기준 43개(기본 28개, 추가 15개)이며, 수신자 조회 · 변경(API-11)을 나누어 세면 메서드 · 경로 기준 44개입니다.
 
 ## 3. 주요 API 상세
 
