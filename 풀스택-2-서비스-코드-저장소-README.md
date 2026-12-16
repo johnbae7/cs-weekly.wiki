@@ -93,8 +93,6 @@ curl http://localhost:8000/health/ready
 {"status": "ready", "db": "ok"}
 ```
 
-[정상일 때의 응답 예시]
-
 /health는 서버 프로세스만 확인하고, /health/ready는 DB 연결까지 확인합니다. DB에 연결되지 않으면 503과 {"status": "not_ready", "db": "unavailable"}을 돌려줍니다.
 
 ## 5. 서비스 사용 방법
