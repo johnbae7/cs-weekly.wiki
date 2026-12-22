@@ -30,7 +30,7 @@ cs-weekly/
 │   └── tests/        # pytest (정상 · 권한 오류 · 상태 오류)
 ├── frontend/         # React 화면 (src/), Nginx 설정, Dockerfile
 ├── data/             # 가상 상담 데이터 (samples/, year2026/ 52주)
-├── security/         # 위협 모델, 공격 시나리오(YAML), 자동 실행 스크립트
+├── security/         # 위협 모델, 공격 시나리오(YAML), 검증 결과서 · 결과 CSV, 결과 정리 스크립트
 ├── docs/             # PRD, 인프라 · 보안 협의 문서(contract.md)
 ├── .github/workflows # CI: backend-ci, frontend-ci, secret-scan, build-images
 └── .env.example      # 환경 변수 예시 (실제 값 없음)
@@ -128,7 +128,7 @@ curl http://localhost:8000/health/ready
 
 [![전달 이력 · 열람 현황 화면](https://github.com/user-attachments/assets/7bfd55db-dc71-4702-a8cf-99db83feeccb)](https://github.com/user-attachments/assets/7bfd55db-dc71-4702-a8cf-99db83feeccb)
 
-- [ ] 역할에 맞는 화면이 표시되고, 승인되지 않은 보고서는 전달되지 않습니다. (승인 전 전달 요청은 서버가 409로 거부)
+- [x] 역할에 맞는 화면이 표시되고, 승인되지 않은 보고서는 전달되지 않습니다. (승인 전 전달 요청은 서버가 409로 거부)
 - 테스트 계정: python -m scripts.seed로 생성, 비밀번호는 모두 SEED_PASSWORD
 
 | 이메일 | 역할 |
