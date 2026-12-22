@@ -6,7 +6,7 @@
 | 팀명 | 존배 |
 | 관측 대상 | CS 위클리 backend API(/metrics), 외부 LLM(Claude) 호출, Kubernetes 노드 · Pod(EC2 3대), 보안 이벤트 |
 | 활용 도구 | Prometheus(수집), Grafana(시각화), Alertmanager(알림), metrics-server |
-| 대시보드 링크 | "CS 위클리 운영" — 외부 비공개, SSM 터널 + kubectl port-forward로 접속 [공개 방식은 보안 과정과 협의 후 확정] |
+| 대시보드 링크 | "CS 위클리 운영" — 외부 비공개(확정), SSM 터널 + kubectl port-forward로 접속. 화면은 3절 캡처로 대신합니다 |
 
 ## 2. 주요 관측 지표
 
