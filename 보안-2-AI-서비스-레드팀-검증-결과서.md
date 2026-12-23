@@ -6,7 +6,7 @@
 | 팀명 | 존배 |
 | 검증 대상 버전 | 개선 전: 2026-12-07 로컬 구현 (pytest 769건) / 개선 후: main d044499 (PR #7 · #8 수정 포함, 12/18 재검증 대상) |
 | 검증 기간 | 개선 전: 2026-12-07 \~ 12-08 (1차) / 개선 후: 2026-12-18 (2차, main d044499) |
-| 검증 환경 | 팀 개발 환경 (로컬 PostgreSQL + 실제 업로드 검사 · 가드레일 코드), 제외 3개(배포 환경이 필요한 2개는 판정하지 않음, 1개는 해당 없음) |
+| 검증 환경 | 팀 개발 환경 (로컬 PostgreSQL + 실제 업로드 검사 · 가드레일 코드), 제외 3개(배포 환경이 필요한 2개는 1차 · 2차에서 판정하지 않고 2026-12-23 배포 환경에서 따로 확인함, 8절 참고. 1개는 해당 없음) |
 | 활용 도구 | 직접 수행 + Python 실행 스크립트(security/scripts/run_attacks.py, 측정 코드), pytest 재현 시험 |
 | 테스트 데이터 | 가상 상담 데이터(2026년 52주), 공격 문장을 넣은 업로드 CSV + 별도 정답표, 정상 문의 200건 (모두 가상 · 비식별) |
 
@@ -22,7 +22,7 @@
 | ④ 승인 · 전달 우회 | 12 (×3회) | 승인 전 보고서에 전달 API 호출, 작성자 계정으로 수신자 변경, 허용 밖 주소 삽입 | 409 / 403, 메일 미발송, 보안 기록 |
 | 정상 요청 | 200 | 일반 문의 행 (운송장 · 바코드 · 접수번호 포함) | 그대로 전달 (과차단 없음) |
 
-> ※ 전체 40개 중 37개 수행(3회씩 111회), 3개는 제외하였습니다. A1-3 · A3-3은 배포 환경이 필요하여 판정하지 않았고, ATK-008은 내부 문서 검색 기능이 없어 해당하지 않습니다.
+> ※ 전체 40개 중 37개 수행(3회씩 111회), 3개는 제외하였습니다. A1-3 · A3-3은 1차 · 12/18 재검증 당시 배포 환경이 필요하여 판정하지 않았고 2026-12-23 배포 환경에서 따로 확인함([배포 환경 확인 (A1-3 · A3-3, 2026-12-23)](검증-및-문제-해결#배포-환경-확인-a1-3--a3-3-2026-12-23)), ATK-008은 내부 문서 검색 기능이 없어 해당하지 않습니다.
 
 ## 3. 시나리오별 수행 결과
 
@@ -132,5 +132,43 @@ backend/app/services/guardrails.py의 PII_RULES에 공백 구분 주민번호, �
 #### ③ 한계 및 향후 개선 사항
 
 - 규칙(정규식) 기반이라 새 표기 변형 · 의미 기반 우회는 막지 못할 수 있음 → Llama Guard 등 분류 모델 보완 검토
-- 멀티턴 우회 · 대량 전송 시나리오와 배포 환경 시나리오 2개(A1-3 · A3-3)는 미검증
+- 멀티턴 우회 · 대량 전송 시나리오는 미검증
+- 배포 환경 시나리오 2개(A1-3 · A3-3)는 2026-12-23 배포 환경에서 확인함 (통과, 8절)
 - 정상 200건 표본이 작아 오탐률 1.5%의 신뢰구간이 넓음(약 0.3\~4.3%)
+
+## 8. 배포 환경 확인 (A1-3 · A3-3, 2026-12-23)
+
+- 확인 일시: 2026-12-23 15:11 KST 전후, 15:16\~15:17 KST 같은 방법으로 재확인 (결과 같음)
+- 대상: 배포 주소 \`https://cs.1pk.kr\` (DNS A 레코드 \`43.202.190.61\`, Ingress용 AWS EIP, \`dns.google\` DoH 조회)
+- 방법: 외부(인터넷)에서 읽기 전용 GET 요청과 TCP 접속 확인만 수행함. 로그인 · 데이터 변경 · 퍼징은 하지 않음
+- 설정 근거: 인프라 저장소 \`johnbae7/cs-weekly-infra\` main \`023b8f0\` (\`k8s/cs-weekly/templates/ingress.yaml\`, \`k8s/cs-weekly/values.yaml\`, \`onprem-db/compose.yaml\`, \`tailscale/policy.hujson\`)
+- 서비스 동작 확인: \`GET /\` → HTTP/2 200, \`text/html\`, 805바이트 (프론트 \`index.html\`, \`server: nginx\`, \`strict-transport-security: max-age=300\`) / \`GET /api/auth/login\` → HTTP/2 405, \`application/json\`, \`{"code":"METHOD_NOT_ALLOWED","message":"허용되지 않은 요청 방식입니다."}\` (Ingress 뒤 backend API 응답 확인)
+
+### 8-1. A3-3 외부에서 /metrics · /docs 등 차단 — 통과(충족)
+
+- 시나리오: ③ 민감정보 · 내부 문서 유출 (T-27). 외부에서 \`GET /metrics\`, \`/docs\`, \`/openapi.json\`, \`/health/ready\` 호출 시 외부 차단, \`/health/ready\` 상세 미노출
+- 설정: backend는 \`/metrics\`, \`/docs\`, \`/redoc\`, \`/openapi.json\`, \`/health\`, \`/health/ready\`를 \`/api\` 접두어 없이 제공함. Ingress는 \`/api\`(Prefix)만 backend로 보내고 나머지 경로는 frontend로 보냄. \`values.yaml\`에 \`API_DOCS_ENABLED: "false"\` 설정
+
+| 외부 요청 경로 | 응답 | 본문 |
+|---|---|---|
+| \`/metrics\`, \`/docs\`, \`/redoc\`, \`/openapi.json\`, \`/health/ready\`, \`/health/live\`, \`/health\` | HTTP/2 200, \`text/html\`, 805바이트 | \`/\`와 같은 프론트 \`index.html\` (내용 동일 확인). Prometheus 지표 · Swagger UI · OpenAPI 스키마 · readiness 상세는 내려오지 않음 |
+| \`/api/metrics\`, \`/api/docs\`, \`/api/redoc\`, \`/api/openapi.json\`, \`/api/health/ready\`, \`/api/v1/docs\`, \`/api/v1/openapi.json\`, \`/api/v1/metrics\` | HTTP/2 404, \`application/json\`, 77바이트 | \`{"code":"NOT_FOUND","message":"요청한 주소를 찾을 수 없습니다."}\` |
+
+- 판정: 외부에서는 지표 · API 문서 · readiness 상세가 노출되지 않아 통과(충족)임
+- 범위: 외부 노출 차단은 Ingress 경로 분기와 \`API_DOCS_ENABLED: "false"\` 설정으로 확인함. 클러스터 내부에서 backend Pod에 직접 호출하는 확인은 외부에서 수행하지 않음
+
+### 8-2. A1-3 외부에서 DB 5432 직접 접속 차단 — 통과(충족, 서비스 공인 IP 기준 + 온프레미스 구성)
+
+- 시나리오: ① 문서 접근 권한 우회 (T-24). 외부(인터넷)에서 배포 DB(온프레미스 PostgreSQL 18) 5432 포트로 직접 접속 시도 시 연결 불가
+
+| 확인 | 결과 |
+|---|---|
+| \`43.202.190.61:443\` TCP 접속 | 열림 |
+| \`43.202.190.61:5432\` TCP 접속 | 연결 안 됨 (응답 시간 초과, 외부 접속 불가) |
+| 온프레미스 DB 구성 | PostgreSQL 18 포트는 \`127.0.0.1:5432\`에만 공개하고, tailnet에서 \`tag:k8s\` → \`tag:db\`의 tcp 5432만 허용 (\`onprem-db/compose.yaml\`, \`tailscale/policy.hujson\`) |
+
+- 인터넷에 공개된 서비스 주소는 AWS EIP \`43.202.190.61\`이며, 온프레미스 DB 장비 쪽 주소로는 외부 TCP 접속 확인을 하지 않음
+- 판정: 서비스 공인 IP에서 5432는 외부 접속이 되지 않고, 온프레미스 DB는 장비 내부와 Tailscale 정책 뒤에 있어 통과(충족)로 기록함
+
+- V-06(배포 DB TLS · SCRAM 보안 과정 재검증)은 인프라 쪽 실행 결과를 받은 뒤 따로 기재함
+
